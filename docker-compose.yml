@@ -6,8 +6,8 @@ services:
       MYSQL_DATABASE: ${DB_NAME}
       MYSQL_USER: ${DB_DEV_USER}
       MYSQL_PASSWORD: ${DB_DEV_PASSWORD}
-    #ports:
-     # - "3307:3306"   # optional: lets you reach it from your host tools (Workbench, etc.)
+    ports:
+     - "3307:3306"   # optional: lets you reach it from your host tools (Workbench, etc.)
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
@@ -16,6 +16,20 @@ services:
       timeout: 5s
       retries: 10
 
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend
+    volumes:
+      - ./osrm-data:/data
+    command: osrm-routed --algorithm mld /data/jordan-latest.osrm
+    # no ports: only the app needs it, and it reaches it over the compose network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 'http://localhost:5000/route/v1/driving/35.91,31.95;35.93,31.97' > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
   app:
     build: .
     ports:
@@ -23,13 +37,22 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      osrm:
+        condition: service_started
     environment:
       JWT_SECRET: ${JWT_SECRET}
       SPRING_DATASOURCE_URL: ${DB_DOCKER_URL}
       SPRING_DATASOURCE_USERNAME: ${DB_DEV_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_DEV_PASSWORD}
+      ROUTING_OSRM_URL: ${OSRM_URL}
 
 volumes:
   db-data:
 
-#to compose run:docker compose up -d
+
+#to compose run:
+  #first: download the required file from "https://download.geofabrik.de" and rename it to jordan.osm.pbf
+  #2nd: run: {docker compose run -it osrm osrm-extract -p /opt/car.lua /data/jordan.osm.pbf}
+  #3rd: run: {docker compose run -it osrm osrm-partition /data/jordan.osm.pbf}
+  #4th: run: {docker compose run -it osrm osrm-customize /data/jordan.osrm}
+  #finaly: {docker compose up -d --remove-orphans}
