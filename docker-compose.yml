@@ -21,7 +21,7 @@ services:
     image: ghcr.io/project-osrm/osrm-backend
     volumes:
       - ./osrm-data:/data
-    command: osrm-routed --algorithm mld /data/jordan-latest.osrm
+    command: osrm-routed --algorithm mld /data/jordan.osrm
     # no ports: only the app needs it, and it reaches it over the compose network
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- 'http://localhost:5000/route/v1/driving/35.91,31.95;35.93,31.97' > /dev/null || exit 1"]
@@ -32,6 +32,8 @@ services:
 
   app:
     build: .
+    volumes:
+      - ./src:/app/src
     ports:
       - "8080:8080"
     depends_on:
@@ -42,8 +44,8 @@ services:
     environment:
       JWT_SECRET: ${JWT_SECRET}
       SPRING_DATASOURCE_URL: ${DB_DOCKER_URL}
-      SPRING_DATASOURCE_USERNAME: ${DB_DEV_USER}
-      SPRING_DATASOURCE_PASSWORD: ${DB_DEV_PASSWORD}
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: ${DB_ROOT_PASSWORD}
       ROUTING_OSRM_URL: ${OSRM_URL}
 
 volumes:
@@ -55,4 +57,5 @@ volumes:
   #2nd: run: {docker compose run -it osrm osrm-extract -p /opt/car.lua /data/jordan.osm.pbf}
   #3rd: run: {docker compose run -it osrm osrm-partition /data/jordan.osm.pbf}
   #4th: run: {docker compose run -it osrm osrm-customize /data/jordan.osrm}
-  #finaly: {docker compose up -d --remove-orphans}
+  #5th: {docker compose up -d --remove-orphans}
+  #6th: create a user for waqardb named waqarDev

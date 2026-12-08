@@ -155,9 +155,9 @@
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
                 <configuration>
-                    <url>jdbc:mysql://localhost:3306/waqardb</url>
-                    <user>waqarDev</user>
-                    <password>123456</password>
+                    <url>jdbc:mysql://db:3306/waqardb</url>
+                    <user>root</user>
+                    <password>123456</password> <!--TODO: find a better way to reference secrets-->
                 </configuration>
             </plugin>
             <plugin>

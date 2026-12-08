@@ -12,7 +12,8 @@ COPY pom.xml .
 RUN chmod +x mvnw && ./mvnw dependency:go-offline -B
 
 # Now copy source and build — only this layer re-runs on code changes
-COPY src ./src
+#RUN mvn flyway:migrate
+#TODO: solve the confusion with flyway where the migration doesn't run
 RUN ./mvnw clean package -DskipTests -B
 
 # ---------- Stage 2: Runtime ----------
@@ -34,7 +35,6 @@ EXPOSE 8080
 # but explicit flags below help in constrained environments) and allow
 # runtime JVM tuning via an env var without rebuilding the image
 ENV JAVA_OPTS=""
-ENV JWT_SECRET="lkG1UAHvkVgPlzwHXGyHPHiIhfuow69YQgRPQTLBm6lPde/PV0AmdnOKiLi4KiOSipNJHbr5K9QpkKr7K6Bd3A=="
 #the above is only for development no security risk
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
 
