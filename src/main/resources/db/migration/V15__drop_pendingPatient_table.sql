@@ -1,1 +1,0 @@
-drop table pending_patient;
