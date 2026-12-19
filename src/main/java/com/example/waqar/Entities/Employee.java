@@ -44,11 +44,6 @@ public class Employee implements CustomWaqarEntities{
     @Column(name = "job_desc", nullable = false, length = 150)
     private String jobDesc;
 
-    @Size(max = 150)
-    @ColumnDefault("'not medical'")
-    @Column(name = "spec", length = 150)
-    private String spec;
-
     @NotNull
     @ColumnDefault("0")
     @Column(name = "years_of_exp", nullable = false)
@@ -56,5 +51,13 @@ public class Employee implements CustomWaqarEntities{
 
     @ManyToMany(mappedBy = "employees")
     private Set<Appointment>  appointments = new HashSet<>();
+
+    @Size(max = 150)
+    @ColumnDefault("'not medical'")
+    @Column(name = "speciality", length = 150)
+    private String speciality;
+
+    @OneToOne(mappedBy = "id")
+    private Nurse nurse;
 
 }

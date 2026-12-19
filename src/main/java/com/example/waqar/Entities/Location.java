@@ -8,7 +8,7 @@ import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 @Getter
@@ -31,9 +31,12 @@ public class Location {
     private BigDecimal latitude;
 
     @OneToMany(mappedBy = "location")
-    private Set<Appointment> appointments = new HashSet<>();
+    private Set<Appointment> appointments = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "startingLocation")
+    private Set<Nurse> nurses = new LinkedHashSet<>();
 
     @ManyToMany(mappedBy = "locations")
-    private Set<Patient> patients = new HashSet<>();
+    private Set<Patient> patients = new LinkedHashSet<>();
 
 }

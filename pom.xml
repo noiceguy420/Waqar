@@ -128,6 +128,11 @@
             <version>5.5.0</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>dev.loqo71la</groupId>
+            <artifactId>haversine</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
 
     <build>

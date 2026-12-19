@@ -1,6 +1,8 @@
 package com.example.waqar.Services.Appointment;
 
+import com.example.waqar.Dtos.AppointmentDtos.AppointmentDto;
 import com.example.waqar.Dtos.AppointmentDtos.AppointmentSetDto;
+import com.example.waqar.Dtos.AppointmentDtos.BookAppointmentDto;
 import com.example.waqar.Entities.Appointment;
 import com.example.waqar.Entities.Patient;
 import com.example.waqar.Exceptions.BadRequestException;
@@ -34,12 +36,19 @@ public class AppointmentService { //TODO: a method for past appointments
                 new PatientNotFoundException("id", pid.toString()));
         if(pat.clientOwnsPatient(this.authService.getLoggedInClient()))
             throw new ClientPatientMismatchException();
-        //validate whether patient even has any appointments
+        //validate whether the patient even has any appointments
         if(pat.getAppointments().isEmpty())
             return new AppointmentSetDto(new HashSet<>(),
                     this.clientMapper.toDto(pat.getClient()));
         //get future appointments
         Set<Appointment> futurePatientAppointments = this.appointmentRepo.findFuturePatientAppointments(pat);
         return appointmentMapper.toSetDto(futurePatientAppointments);
+    }
+
+    public AppointmentDto bookAppointment(BookAppointmentDto req) {
+        //shortlist nurses in that location around that time 1-.5 hours before appointment
+
+        //get nurse with the highest rating and a backup nurse
+        //confirm nurse is free for the duration of that task plus 30 mins
     }
 }
